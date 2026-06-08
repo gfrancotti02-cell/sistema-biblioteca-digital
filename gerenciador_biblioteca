@@ -1,0 +1,159 @@
+"""
+Sistema de Gerenciamento de Biblioteca Digital
+Disciplina: Programação para Ciência de Dados - PUCPR
+Autor: Gabriel Soares Francotti
+"""
+
+import os
+import shutil
+
+# Configuração do diretório base da biblioteca fictícia
+DIRETORIO_BASE = "biblioteca_digital"
+
+
+def inicializar_biblioteca():
+    """Garante que o diretório base exista para evitar erros de execução."""
+    if not os.path.exists(DIRETORIO_BASE):
+        os.makedirs(DIRETORIO_BASE)
+        print(f"[*] Diretório base '{DIRETORIO_BASE}' criado com sucesso.")
+
+
+def listar_documentos():
+    """
+    Lista todos os documentos organizados por tipo de arquivo (extensão)
+    e extrai metadados básicos (como ano de modificação/publicação).
+    """
+    print("\n--- ACERVO DA BIBLIOTECA DIGITAL ---")
+    if not os.path.exists(DIRETORIO_BASE) or not os.listdir(DIRETORIO_BASE):
+        print("O acervo está vazio.")
+        return
+
+    # Dicionário para organizar a exibição por tipo de arquivo
+    documentos_por_tipo = {}
+
+    for arquivo in os.listdir(DIRETORIO_BASE):
+        caminho_completo = os.path.join(DIRETORIO_BASE, arquivo)
+        
+        if os.path.isfile(caminho_completo):
+            # Extrai a extensão e o ano de modificação do arquivo
+            _, extensao = os.path.splitext(arquivo)
+            extensao = extensao.lower().replace('.', '')
+            
+            # Obtém o ano de modificação simulando o ano de publicação
+            estatisticas = os.stat(caminho_completo)
+            ano_publicacao = os.path.fromtimestamp(estatisticas.st_mtime).year
+            
+            if extensao not in documentos_por_tipo:
+                documentos_por_tipo[extensao] = []
+                
+            documentos_por_tipo[extensao].append({
+                "nome": arquivo,
+                "ano": ano_publicacao
+            })
+
+    # Exibição organizada
+    for tipo, arquivos in documentos_por_tipo.items():
+        print(f"\nFormato: [.{tipo.upper()}]")
+        # Ordena os arquivos por ano de publicação
+        arquivos_ordenados = sorted(arquivos, key=lambda x: x['ano'], reverse=True)
+        for arq in arquivos_ordenados:
+            print(f"  - Ano: {arq['ano']} | Nome: {arq['nome']}")
+    print("-" * 36)
+
+
+def adicionar_documento(nome_arquivo):
+    """Cria um arquivo vazio simulando a adição de um novo documento digital."""
+    caminho_completo = os.path.join(DIRETORIO_BASE, nome_arquivo)
+    try:
+        if os.path.exists(caminho_completo):
+            print("[!] Erro: Já existe um documento com este nome.")
+            return
+        
+        with open(caminho_completo, 'w', encoding='utf-8') as f:
+            f.write("# Documento Digital Universitário")
+        print(f"[+] Documento '{nome_arquivo}' adicionado com sucesso.")
+    except Exception as e:
+        print(f"[!] Erro ao criar arquivo: {e}")
+
+
+def renomear_documento(nome_antigo, nome_novo):
+    """Renomeia um documento existente dentro do diretório base."""
+    caminho_antigo = os.path.join(DIRETORIO_BASE, nome_antigo)
+    caminho_novo = os.path.join(DIRETORIO_BASE, nome_novo)
+    
+    try:
+        if not os.path.exists(caminho_antigo):
+            print("[!] Erro: O documento de origem não existe.")
+            return
+        if os.path.exists(caminho_novo):
+            print("[!] Erro: Já existe um documento com o novo nome escolhido.")
+            return
+            
+        os.rename(caminho_antigo, caminho_novo)
+        print(f"[*] Documento '{nome_antigo}' renomeado para '{nome_novo}'.")
+    except Exception as e:
+        print(f"[!] Erro ao renomear: {e}")
+
+
+def remover_documento(nome_arquivo):
+    """Remove definitivamente um documento do acervo."""
+    caminho_completo = os.path.join(DIRETORIO_BASE, nome_arquivo)
+    try:
+        if os.path.exists(caminho_completo):
+            os.remove(caminho_completo)
+            print(f"[-] Documento '{nome_arquivo}' removido com sucesso.")
+        else:
+            print("[!] Erro: Documento não encontrado.")
+    except Exception as e:
+        print(f"[!] Erro ao remover arquivo: {e}")
+
+
+def menu_cli():
+    """Interface de Linha de Comando (CLI) para interação do usuário."""
+    inicializar_biblioteca()
+    
+    while True:
+        print("\n=== SISTEMA DE GESTÃO - BIBLIOTECA DIGITAL ===")
+        print("1. Listar Documentos (por tipo/ano)")
+        print("2. Adicionar Novo Documento")
+        print("3. Renomear Documento")
+        print("4. Remover Documento")
+        print("5. Sair")
+        
+        opcao = input("Escolha uma opção (1-5): ").strip()
+        
+        if opcao == '1':
+            listar_documentos()
+        elif opcao == '2':
+            nome = input("Digite o nome do arquivo com a extensão (ex: tese.pdf): ").strip()
+            if nome: adicionar_documento(nome)
+        elif opcao == '3':
+            antigo = input("Nome atual do arquivo: ").strip()
+            novo = input("Novo nome do arquivo: ").strip()
+            if antigo and novo: renomear_documento(antigo, novo)
+        elif opcao == '4':
+            nome = input("Nome do arquivo a ser removido: ").strip()
+            if nome: remover_documento(nome)
+        elif opcao == '5':
+            print("Encerrando o sistema da biblioteca. Até logo!")
+            break
+        else:
+            print("[!] Opção inválida. Tente novamente.")
+
+
+if __name__ == "__main__":
+    menu_cli()
+    # 1. Avisa o Git para acompanhar as mudanças nos arquivos
+git add .
+
+# 2. Faz o commit com uma mensagem clara (Critério de avaliação!)
+git commit -m "feat: implementa CRUD de arquivos e guias de documentacao"
+
+# 3. Garante que você está na branch principal
+git branch -M main
+
+# 4. Conecta com o seu link do GitHub (Troque pelo link do seu repositório criado no Passo 1)
+git remote add origin https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
+
+# 5. Envia tudo para as nuvens
+git push -u origin main

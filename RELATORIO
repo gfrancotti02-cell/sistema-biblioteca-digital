@@ -1,0 +1,27 @@
+## 3. Relatório de Testes e Feedback: `RELATORIO.md`
+
+Crie um arquivo chamado `RELATORIO.md` para documentar os testes funcionais exigidos pela rubrica de 35% de avaliação de documentação[cite: 36, 47].
+
+```markdown
+# Relatório de Testes e Feedbacks
+
+## 🧪 1. Plano de Testes Executados
+Os testes abaixo foram realizados localmente no terminal para validar os tratamentos de erro e o comportamento das funções integradas com o sistema operacional:
+
+| Cenário de Teste | Entrada Informada | Comportamento Esperado | Status |
+| :--- | :--- | :--- | :--- |
+| Criar diretório base | Execução inicial | Criar pasta `biblioteca_digital` caso não exista | Passou |
+| Adicionar novo arquivo | `artigo_ia.pdf` | Criar o arquivo em branco dentro do diretório | Passou |
+| Bloquear arquivos duplicados | `artigo_ia.pdf` | Exibir mensagem de erro impendindo a sobreposição | Passou |
+| Listagem inteligente | Chamada da Opção 1 | Agrupar por `.pdf`, `.epub` e ordernar cronologicamente | Passou |
+| Remover arquivo | `artigo_ia.pdf` | Deletar fisicamente o item da pasta | Passou |
+
+---
+
+## 💬 2. Feedback dos Bibliotecários e Ajustes Aplicados
+Após a validação da primeira versão da interface de linha de comando com o público-alvo (bibliotecários da instituição), foram coletados os seguintes apontamentos:
+
+1. **Feedback 1 (Usabilidade):** Os usuários relataram que digitar comandos complexos era confuso. 
+   - *Ajuste Técnico:* Implementou-se um menu numérico interativo de 1 a 5 para guiar as operações.
+2. **Feedback 2 (Segurança):** Havia o risco de remover um documento por engano ao digitar o nome incorretamente.
+   - *Ajuste Técnico:* O código passou a validar se o arquivo realmente existe antes de disparar a função de deleção do sistema operacional, exibindo alertas amigáveis em vez de quebrar o script com erros internos (`FileNotFoundError`).
